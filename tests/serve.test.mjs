@@ -50,20 +50,20 @@ const getWithHost = (path, host) =>
   });
 
 test('redirects the apex domain to www, keeping path and query', async () => {
-  const res = await getWithHost('/works.html?x=1', 'jaeggerjose.com');
+  const res = await getWithHost('/robots.txt?x=1', 'jaeggerjose.com');
   assert.equal(res.statusCode, 308);
-  assert.equal(res.headers.location, 'https://www.jaeggerjose.com/works.html?x=1');
-  const www = await getWithHost('/works.html', 'www.jaeggerjose.com');
+  assert.equal(res.headers.location, 'https://www.jaeggerjose.com/robots.txt?x=1');
+  const www = await getWithHost('/robots.txt', 'www.jaeggerjose.com');
   assert.equal(www.statusCode, 200);
 });
 
-test('rewrites garden routes', async () => {
-  const garden = await get('/garden');
-  assert.equal(garden.status, 200);
-  assert.equal(await garden.text(), await (await get('/garden.html')).text());
-  const channel = await get('/garden/some-slug/');
-  assert.equal(channel.status, 200);
-  assert.equal(await channel.text(), await (await get('/garden/_channel.html')).text());
+// The site is a single page now; old links land on it instead of a 404.
+test('redirects retired works and garden pages home', async () => {
+  for (const path of ['/works.html', '/works', '/garden', '/garden.html', '/garden/', '/garden/some-slug/']) {
+    const res = await get(path);
+    assert.equal(res.status, 308, path);
+    assert.equal(res.headers.get('location'), '/', path);
+  }
 });
 
 test('rejects path traversal and unknown files', async () => {
@@ -90,24 +90,6 @@ test('rejects methods other than GET and HEAD', async () => {
   assert.equal((await get('/', { method: 'HEAD' })).status, 200);
 });
 
-test('/api/og validates input and blocks private hosts', async () => {
-  const missing = await get('/api/og');
-  assert.equal(missing.status, 400);
-  assert.deepEqual(await missing.json(), { ok: false, error: 'missing_url' });
-  for (const target of [
-    'https://localhost/', 'https://10.6.0.5/', 'https://127.0.0.1:8080/',
-    'https://100.100.100.100/', 'https://198.18.0.1/', 'https://224.0.0.1/', 'https://[64:ff9b::a06:5]/',
-  ]) {
-    const res = await get(`/api/og?url=${encodeURIComponent(target)}`);
-    assert.equal(res.status, 400);
-    assert.equal((await res.json()).error, 'blocked_host');
-  }
-  const http = await get(`/api/og?url=${encodeURIComponent('http://example.com/')}`);
-  assert.equal((await http.json()).error, 'blocked_protocol');
-});
-
-test('/api/og hides internal error details', async () => {
-  const res = await get(`/api/og?url=${encodeURIComponent('https://nonexistent.invalid/')}`);
-  assert.equal(res.status, 400);
-  assert.match((await res.json()).error, /^[a-z_0-9]+$/);
+test('no longer serves the link-preview endpoint', async () => {
+  assert.equal((await get('/api/og?url=https%3A%2F%2Fexample.com%2F')).status, 404);
 });

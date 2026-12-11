@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run on the self-hosted GitHub Actions runner after tests pass.
-# Each release holds the server (scripts/, api/, vercel.json) next to public/, the document
+# Each release holds the server (scripts/, vercel.json) next to public/, the document
 # root, so a rollback restores the server code together with the content.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -14,15 +14,15 @@ if [[ -e "$target" ]]; then
   echo "Release already exists: $target" >&2
   exit 1
 fi
-mkdir -p "$target/public" "$target/scripts" "$target/api"
+mkdir -p "$target/public" "$target/scripts"
 trap 'rm -rf "$target"' ERR
 
 # Copy tracked public files only. Docs, tests, migrations and server code stay out of the
 # document root.
 git ls-files -z | python3 -c '
 import sys
-public_dirs = {"assets", "css", "garden", "js"}
-public_files = {"index.html", "works.html", "garden.html", "favicon.svg", "og-image.png", "robots.txt", "sitemap.xml"}
+public_dirs = {"assets", "css", "js"}
+public_files = {"index.html", "favicon.svg", "og-image.png", "robots.txt", "sitemap.xml"}
 for path in sys.stdin.buffer.read().split(b"\0"):
     name = path.decode()
     if name and (name.split("/", 1)[0] in public_dirs or name in public_files):
@@ -30,7 +30,6 @@ for path in sys.stdin.buffer.read().split(b"\0"):
 ' | rsync -a --from0 --files-from=- ./ "$target/public/"
 
 cp scripts/serve.mjs "$target/scripts/"
-cp api/og.js "$target/api/"
 cp vercel.json "$target/"
 
 previous="$(readlink "$site_home/current" 2>/dev/null || true)"
