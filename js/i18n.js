@@ -54,6 +54,12 @@ export const DEFAULT_LANG = 'en';
  */
 export function pickInitialLanguage(saved, browserLanguages) {
   if (LANGS.includes(saved)) return saved;
-  // TODO(Mike): pick from browserLanguages for first-time visitors (see the note in chat).
+  // Walk the visitor's languages in order of preference. Only the primary subtag matters:
+  // every Chinese reader, Simplified included, gets the Traditional Chinese page.
+  for (const tag of browserLanguages) {
+    const primary = String(tag).toLowerCase().split('-')[0];
+    if (primary === 'zh') return 'zh-TW';
+    if (LANGS.includes(primary)) return primary;
+  }
   return DEFAULT_LANG;
 }

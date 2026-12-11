@@ -37,3 +37,20 @@ test('a saved choice wins, and the result is always a supported language', () =>
     assert.ok(LANGS.includes(pickInitialLanguage(...input)), JSON.stringify(input));
   }
 });
+
+test('a first-time visitor gets the first supported browser language', () => {
+  assert.equal(pickInitialLanguage(null, ['ja-JP', 'en-US']), 'ja');
+  assert.equal(pickInitialLanguage(null, ['fr-FR', 'ja', 'en']), 'ja');
+  assert.equal(pickInitialLanguage(null, ['en-GB', 'zh-TW']), 'en');
+});
+
+test('every Chinese variant reads the Traditional Chinese page', () => {
+  for (const tag of ['zh-TW', 'zh-HK', 'zh-Hant-TW', 'zh-CN', 'zh-Hans', 'zh', 'ZH-tw']) {
+    assert.equal(pickInitialLanguage(null, [tag]), 'zh-TW', tag);
+  }
+});
+
+test('English when nothing matches', () => {
+  assert.equal(pickInitialLanguage(null, ['fr-FR', 'ko-KR']), 'en');
+  assert.equal(pickInitialLanguage(undefined, []), 'en');
+});

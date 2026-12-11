@@ -71,7 +71,7 @@
 
 - `index.html` 內是英文，沒有 JS 也可讀；需要翻譯的元素標 `data-i18n="key"`（`aria-label` 用 `data-i18n-label`）。
 - 文字表在 `js/i18n.js` 的 `STRINGS`，三種語言必須有相同的 key，`tests/i18n.test.mjs` 會檢查。
-- `pickInitialLanguage(saved, navigator.languages)` 決定第一次開頁的語言；選過的語言存在 localStorage `lang`。
+- 初始語言：選過的（localStorage `lang`）優先；否則依 `navigator.languages` 順序找第一個支援的語言，只看主標籤，所有中文（含簡體）都給繁中；都不符合用英文。
 - 切換時同步更新 `<html lang>`，讓字型 fallback、斷行與螢幕閱讀器發音正確。日文使用 `word-break: auto-phrase`。
 - 明朝體 stack 補上 `Hiragino Mincho ProN`、`Songti TC`、`Noto Serif CJK TC`，Shippori Mincho 缺的繁中字會落到系統明朝體。
 
@@ -101,8 +101,8 @@ vercel.json           headers、CSP、轉址規則
 | 檔案 | 目前版本 |
 |---|---|
 | css/style.css | v22 |
-| js/main.js | v16 |
-| js/i18n.js | v3（在 `js/main.js` 的 import 裡） |
+| js/main.js | v17 |
+| js/i18n.js | v4（在 `js/main.js` 的 import 裡） |
 
 ---
 
