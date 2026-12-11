@@ -1,6 +1,6 @@
 /* Language and theme switches. Animations are pure CSS; this is the page's only behavior. */
 // Bump the ?v= here whenever i18n.js changes: /js/ is cached as immutable for a year.
-import { STRINGS, LANGS, pickInitialLanguage } from './i18n.js?v=3';
+import { STRINGS, LANGS, pickInitialLanguage } from './i18n.js?v=4';
 
 const html = document.documentElement;
 const themeButton = document.getElementById('theme-toggle');
