@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run on the self-hosted GitHub Actions runner after tests pass.
-# Each release holds the server (scripts/, vercel.json) next to public/, the document
+# Each release holds the server (scripts/, site.config.json) next to public/, the document
 # root, so a rollback restores the server code together with the content.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,7 +30,7 @@ for path in sys.stdin.buffer.read().split(b"\0"):
 ' | rsync -a --from0 --files-from=- ./ "$target/public/"
 
 cp scripts/serve.mjs "$target/scripts/"
-cp vercel.json "$target/"
+cp site.config.json "$target/"
 
 previous="$(readlink "$site_home/current" 2>/dev/null || true)"
 ln -sfn "$target" "$site_home/.current-next"

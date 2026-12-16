@@ -89,11 +89,11 @@ css/style.css         全部樣式
 js/main.js            語言與深淺色切換（ES module）
 js/i18n.js            三語文字表與初始語言判斷
 assets/yukiguni-print.svg
-scripts/serve.mjs     依 vercel.json 重現 headers / redirects 的靜態 server
+scripts/serve.mjs     讀 site.config.json 套用 headers / redirects 的靜態 server
 scripts/deploy-local.sh  self-hosted runner 部署到 mike
 tests/serve.test.mjs  server 行為測試
 tests/i18n.test.mjs   翻譯 key 一致性
-vercel.json           headers、CSP、轉址規則
+site.config.json      headers、CSP、轉址規則（2026-12 前叫 vercel.json，語法沿用 Vercel）
 ```
 
 ---

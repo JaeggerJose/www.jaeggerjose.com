@@ -1,4 +1,4 @@
-// Checks that scripts/serve.mjs reproduces the vercel.json behaviour the site relies on.
+// Checks that scripts/serve.mjs applies the site.config.json behaviour the site relies on.
 // Run with: node --test tests/*.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
