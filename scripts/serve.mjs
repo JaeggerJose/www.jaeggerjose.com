@@ -1,4 +1,4 @@
-// Static server that reproduces the vercel.json headers, redirects and rewrites. SITE_ROOT
+// Static server that applies the headers, redirects and rewrites in site.config.json. SITE_ROOT
 // points to the published files in production; the repository root is the default for local
 // runs and tests.
 // Usage: node scripts/serve.mjs [port]      default 4175
@@ -27,22 +27,22 @@ const DEFAULT_CACHE = 'public, max-age=0, must-revalidate';
 // Errors must not inherit a long-cache rule, or the CDN keeps serving a 404 after the file is back.
 const ERROR_CACHE = 'no-store';
 
-// Vercel source patterns: "(.*)" is a regex group, ":name" matches one path segment.
+// Source patterns (Vercel syntax): "(.*)" is a regex group, ":name" matches one path segment.
 const toPattern = (source) =>
   new RegExp('^' + source.replace(/\.(?!\*)/g, '\\.').replace(/:\w+/g, '[^/]+') + '$');
 
-function loadRules(vercel) {
+function loadRules(config) {
   return {
-    headers: vercel.headers.map((rule) => ({
+    headers: config.headers.map((rule) => ({
       pattern: toPattern(rule.source),
       headers: Object.fromEntries(rule.headers.map((h) => [h.key, h.value])),
     })),
-    redirects: vercel.redirects.map((r) => ({ ...r, pattern: toPattern(r.source) })),
-    rewrites: vercel.rewrites.map((r) => ({ ...r, pattern: toPattern(r.source) })),
+    redirects: config.redirects.map((r) => ({ ...r, pattern: toPattern(r.source) })),
+    rewrites: config.rewrites.map((r) => ({ ...r, pattern: toPattern(r.source) })),
   };
 }
 
-// Supports the "host" condition of Vercel's `has` field, the only one vercel.json uses.
+// Supports the "host" condition of the `has` field, the only one site.config.json uses.
 const hostMatches = (rule, host) =>
   (rule.has ?? []).every((cond) => cond.type === 'host' && cond.value === host);
 
@@ -70,7 +70,7 @@ async function resolveFile(urlPath) {
 }
 
 export async function createHandler() {
-  const rules = loadRules(JSON.parse(await readFile(join(SOURCE_ROOT, 'vercel.json'), 'utf8')));
+  const rules = loadRules(JSON.parse(await readFile(join(SOURCE_ROOT, 'site.config.json'), 'utf8')));
 
   return async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
