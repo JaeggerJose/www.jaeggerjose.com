@@ -1,6 +1,6 @@
 # Design Spec — jaeggerjose.com
 > Mike · Personal Card
-> 最後更新：2026-12-11
+> 最後更新：2026-12-16
 
 ---
 
@@ -9,6 +9,8 @@
 **雪国 × 一頁名片** — 一欄直式排版，手機優先。訪客由上往下看到：雪國版畫 → 地點、名字、一句職稱 → 代表作 Tokyo Subway Challenge → 聯絡方式。頂列可切換繁中／日文／英文。電腦版沿用同一欄，只是置中，不另做雙欄。
 
 2026-12 由三頁網站（首頁、works、garden）精簡而來：移除經歷、學歷、技能、作品地圖與 Garden。舊網址 `/works.html`、`/works`、`/garden*` 以 308 轉回首頁。
+
+2026-12-16 加入「紀錄」：首頁多一列連到 `/journal/`，那頁放 2026 旅行地圖和六張旅程明信片（IG 4:5 圖片，WebP 900px）。明信片的字在圖裡，所以每張圖的 `alt` 寫出內容；旅程文字只有中文，頁面標籤三語。`/journal`、`/journal.html` 308 轉到 `/journal/`。
 
 ---
 
@@ -34,7 +36,7 @@
 | Variable | Font | 用途 |
 |---|---|---|
 | `--font-serif` | Shippori Mincho B1 (400/700) | 姓名、標語、作品名、Email、題字 |
-| `--font-body` | Noto Sans (300/400) | 介紹、作品說明、社群連結 |
+| `--font-body` | Zen Kaku Gothic New (300/400)，缺字落到 Hiragino 角ゴ | 介紹、作品說明、社群連結、旅程說明 |
 | `--font-meta` | 系統等寬字 | 地點、區塊標籤、深淺色按鈕、頁尾 |
 
 像素字 Press Start 2P 已不再載入（原本只用於作品地圖）。
@@ -80,7 +82,9 @@
 ## 7. 檔案結構
 
 ```
-index.html            唯一頁面
+index.html            首頁（名片）
+journal/index.html    紀錄：旅行明信片
+assets/journal/       明信片 WebP（cwebp -q 80 -resize 900 0）
 css/style.css         全部樣式
 js/main.js            語言與深淺色切換（ES module）
 js/i18n.js            三語文字表與初始語言判斷
@@ -100,9 +104,9 @@ vercel.json           headers、CSP、轉址規則
 
 | 檔案 | 目前版本 |
 |---|---|
-| css/style.css | v22 |
-| js/main.js | v17 |
-| js/i18n.js | v4（在 `js/main.js` 的 import 裡） |
+| css/style.css | v24 |
+| js/main.js | v19 |
+| js/i18n.js | v6（在 `js/main.js` 的 import 裡） |
 
 ---
 

@@ -21,7 +21,7 @@ trap 'rm -rf "$target"' ERR
 # document root.
 git ls-files -z | python3 -c '
 import sys
-public_dirs = {"assets", "css", "js"}
+public_dirs = {"assets", "css", "journal", "js"}
 public_files = {"index.html", "favicon.svg", "og-image.png", "robots.txt", "sitemap.xml"}
 for path in sys.stdin.buffer.read().split(b"\0"):
     name = path.decode()

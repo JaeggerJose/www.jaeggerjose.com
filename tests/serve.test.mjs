@@ -34,10 +34,22 @@ test('applies path-specific Cache-Control rules', async () => {
   assert.equal(icon.headers.get('cache-control'), 'public, max-age=86400');
 });
 
-test('redirects retired journal URLs permanently', async () => {
-  const res = await get('/journal');
-  assert.equal(res.status, 308);
-  assert.equal(res.headers.get('location'), '/');
+test('serves the journal page and sends old journal URLs to it', async () => {
+  const page = await get('/journal/');
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('content-type'), /text\/html/);
+  for (const path of ['/journal', '/journal.html']) {
+    const res = await get(path);
+    assert.equal(res.status, 308, path);
+    assert.equal(res.headers.get('location'), '/journal/', path);
+  }
+});
+
+// The site sends nosniff, so an image with the wrong type is not shown at all.
+test('serves journal postcards as WebP images', async () => {
+  const res = await get('/assets/journal/2026-map.webp');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'image/webp');
 });
 
 // fetch() ignores a custom Host header, so host-based rules go through node:http.

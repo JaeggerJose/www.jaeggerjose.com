@@ -37,8 +37,8 @@
   "git": { "deploymentEnabled": false },
   "redirects": [
     { "source": "/(.*)", "has": [{ "type": "host", "value": "jaeggerjose.com" }], "destination": "https://www.jaeggerjose.com/$1", "permanent": true },
-    { "source": "/journal.html", "destination": "/", "permanent": true },
-    { "source": "/journal", "destination": "/", "permanent": true },
+    { "source": "/journal.html", "destination": "/journal/", "permanent": true },
+    { "source": "/journal", "destination": "/journal/", "permanent": true },
     { "source": "/works.html", "destination": "/", "permanent": true },
     { "source": "/works", "destination": "/", "permanent": true },
     { "source": "/garden.html", "destination": "/", "permanent": true },
