@@ -3,6 +3,7 @@
 
 export const STRINGS = {
   en: {
+    ticker: 'Yuzawa & Tokyo ● Hida & Matsumoto ● Nagoya, Ise & Osaka ● Seoul ● Okinawa ● Tainan & Kaohsiung ●',
     location: 'Hsinchu, Taiwan',
     lede: 'Full-stack engineer.',
     work: 'Work',
@@ -23,6 +24,7 @@ export const STRINGS = {
     toLight: 'Switch to light theme',
   },
   'zh-TW': {
+    ticker: '越後湯澤・東京 ● 飛驒・上高地・松本 ● 名古屋・伊勢・大阪 ● 首爾 ● 沖繩 ● 台南・高雄 ●',
     location: '台灣・新竹',
     lede: '全端工程師。',
     work: '作品',
@@ -43,6 +45,7 @@ export const STRINGS = {
     toLight: '切換為淺色模式',
   },
   ja: {
+    ticker: '越後湯沢・東京 ● 飛騨・上高地・松本 ● 名古屋・伊勢・大阪 ● ソウル ● 沖縄 ● 台南・高雄 ●',
     location: '台湾・新竹',
     lede: 'フルスタックエンジニア。',
     work: '作品',

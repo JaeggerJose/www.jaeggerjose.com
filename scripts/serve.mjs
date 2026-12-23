@@ -61,6 +61,12 @@ const headersFor = (rules, pathname) =>
     .filter((rule) => rule.pattern.test(pathname))
     .reduce((acc, rule) => ({ ...acc, ...rule.headers }), {});
 
+// Safari upgrades localhost assets to https too, which this http-only server cannot answer.
+const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
+const CSP = 'Content-Security-Policy';
+const withoutUpgrade = (headers) =>
+  headers[CSP] ? { ...headers, [CSP]: headers[CSP].replace(/;\s*upgrade-insecure-requests/, '') } : headers;
+
 async function resolveFile(urlPath) {
   const file = normalize(join(ROOT, decodeURIComponent(urlPath)));
   if (file !== ROOT && !file.startsWith(ROOT + sep)) return null; // no ../ escapes
@@ -75,13 +81,14 @@ export async function createHandler() {
   return async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const { pathname } = url;
-    const headers = headersFor(rules, pathname);
+    const host = (req.headers.host ?? '').replace(/:\d+$/, '');
+    const siteHeaders = headersFor(rules, pathname);
+    const headers = LOCAL_HOSTS.includes(host) ? withoutUpgrade(siteHeaders) : siteHeaders;
     try {
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         res.writeHead(405, { ...headers, 'Cache-Control': ERROR_CACHE, Allow: 'GET, HEAD' }).end();
         return;
       }
-      const host = (req.headers.host ?? '').replace(/:\d+$/, '');
       const redirect = findRedirect(rules, pathname, host);
       if (redirect) {
         res.writeHead(redirect.permanent ? 308 : 307, { ...headers, Location: redirect.location + url.search }).end();
