@@ -1,16 +1,25 @@
 # Design Spec — jaeggerjose.com
-> Mike · Personal Card
-> 最後更新：2026-12-16
+> jaeggerjose · Personal Card
+> 最後更新：2026-12-23
 
 ---
 
 ## 1. 主題概念
 
-**雪国 × 一頁名片** — 一欄直式排版，手機優先。訪客由上往下看到：雪國版畫 → 地點、名字、一句職稱 → 代表作 Tokyo Subway Challenge → 聯絡方式。頂列可切換繁中／日文／英文。電腦版沿用同一欄，只是置中，不另做雙欄。
+**雪国 × 彩色圓角磚** — 名字做成相連的膠囊放在最上面，底下是互相貼齊的大圓角色塊：版畫（地點、職稱）→ 代表作 Tokyo Subway Challenge → 旅行紀錄 → 聯絡方式。內容和之前的單頁名片相同，只多一條旅行地點跑馬燈（連到 `/journal/`）。手機為一欄，860px 以上為兩欄磚。
 
-2026-12 由三頁網站（首頁、works、garden）精簡而來：移除經歷、學歷、技能、作品地圖與 Garden。舊網址 `/works.html`、`/works`、`/garden*` 以 308 轉回首頁。
+`/journal/` 放 2026 旅行地圖和六張旅程明信片（IG 4:5 圖片，WebP 900px）。明信片的字在圖裡，所以每張圖的 `alt` 寫出內容；旅程文字只有中文，頁面標籤三語。
 
-2026-12-16 加入「紀錄」：首頁多一列連到 `/journal/`，那頁放 2026 旅行地圖和六張旅程明信片（IG 4:5 圖片，WebP 900px）。明信片的字在圖裡，所以每張圖的 `alt` 寫出內容；旅程文字只有中文，頁面標籤三語。`/journal`、`/journal.html` 308 轉到 `/journal/`。
+舊網址 `/works*`、`/garden*` 以 308 轉回首頁，`/journal`、`/journal.html` 轉到 `/journal/`。
+
+### 參考來源（2026-12-23 實際開站觀察）
+
+| 網站 | 觀察到的手法 | 本站的用法 |
+|---|---|---|
+| [POPEYE Web](https://popeyemagazine.jp) | 超大 logo 壓在主圖上；文字和線條只用一種桃紅；粉彩漸層底；頂端跑馬燈；索引標籤式文字框；圓形人像 | 單一墨水色 `--ink`、漸層底、跑馬燈、`.tab-card`、圓形旅行照 |
+| [HOME/WORK VILLAGE](https://homeworkvillage.com) | 相連膠囊 logo；大圓角色塊互相貼齊不留縫；橘／藍／黑／米色輪替；細線膠囊按鈕 | `.wordmark`、`.tile`、`.chip` |
+
+顏色不沿用兩站，改用和田三造《配色事典》第 321 組（資料來自 dashboard repo 的 `modules/color/data/sanzo.json`）。篩選條件：3 色以上、最深色對其他每色的對比至少 4.5、整體與雪國版畫的 Lab 色差小。備選：166、229、202。
 
 ---
 
@@ -18,41 +27,30 @@
 
 | Token | 淺色 | 深色 | 用途 |
 |---|---|---|---|
-| `--paper` | `#f5f2e9` | `#172a23` | 背景 |
-| `--ink` | `#293d31` | `#eaeadd` | 主文字 |
-| `--ink-dim` | `#485748` | `#d0d7c7` | 次文字（社群連結） |
-| `--muted-text` | `#626b5e` | `#b4c0ad` | 說明、標籤、頁尾 |
-| `--muted-border` | `rgba(41,61,49,.19)` | `rgba(213,226,199,.19)` | 分隔線、版畫外框陰影 |
-| `--hover-wash` | `rgba(73,107,80,.07)` | `rgba(176,200,165,.07)` | 作品列 hover 底色 |
-| `--moss` / `--moss-text` | `#496b50` / `#3f6247` | `#b0c8a5` | 狀態點、地點 |
-| `--akache` | `#a44c36` | `#dfa38b` | 互動、焦點、姓名句點 |
+| `--tile-1` | `#b59392` 淡茶鼠 | 同左 | 名字、作品磚 |
+| `--tile-2` | `#97acc8` 勿忘草色 | 同左 | 名字、紀錄磚 |
+| `--accent` | `#f5ecc2` 硫黃色 | 同左 | 名字中間的圓、終點站、箭頭 |
+| `--on-tile` | `#253122` 鐵色 | 同左 | 色塊上的文字與箭頭底 |
+| `--ink` | `#253122` | `#f5ecc2` | 色塊以外的所有文字與線條 |
+| `--panel` | `#f8f5e9` | `#253122` | 底色、標籤框、聯絡磚 |
+| `--glow-a/b/c` | 四色的淡色 | 四色的深色 | 背景漸層 |
 
-版畫本身（SVG 與 `雪国` 題字）在兩種主題都維持固定配色。
+規則：色塊上只用 `--on-tile`，色塊外只用 `--ink`，不加第三種文字色。
 
 ---
 
 ## 3. 字型
 
-| Variable | Font | 用途 |
-|---|---|---|
-| `--font-serif` | Shippori Mincho B1 (400/700) | 姓名、標語、作品名、Email、題字 |
-| `--font-body` | Zen Kaku Gothic New (300/400)，缺字落到 Hiragino 角ゴ | 介紹、作品說明、社群連結、旅程說明 |
-| `--font-meta` | 系統等寬字 | 地點、區塊標籤、深淺色按鈕、頁尾 |
-
-像素字 Press Start 2P 已不再載入（原本只用於作品地圖）。
+只有一個 `--font`：英數 Host Grotesk，漢字與假名 Zen Kaku Gothic New，缺的繁中字落到 PingFang TC／微軟正黑體。字重只用 400 和 500。
 
 ---
 
 ## 4. 版面
 
-```css
---pad-x: clamp(1.25rem, 6vw, 2rem);
---max-w: 540px;   /* .top、.card、.foot 共用同一欄寬 */
-```
-
-- `body` 為 flex column，`.card` 撐滿剩餘高度，頁尾貼底。
-- 版畫以 `aspect-ratio: 4/3` + `object-fit: cover` 裁成橫幅，保留山與小屋。
-- 只有一個斷點：`max-width: 480px` 時縮小作品說明字級並隱藏頁尾右側標語。
+- `--max-w: 1160px`，圓角 `--radius: clamp(2rem, 9vw, 4rem)`。磚之間沒有 gap，靠圓角分開。
+- 首頁名字字級用 `cqw`，永遠填滿欄寬。
+- 斷點：640px 旅程改兩欄；860px 首頁改兩欄磚、旅程改三欄。
+- 首頁圓形照片 `assets/journal/dot-*.webp` 是從明信片裁出來的 236px 小圖。
 
 ---
 
@@ -60,10 +58,10 @@
 
 | 動畫 | 做法 |
 |---|---|
-| 進場 | 版畫 `settle`（淡入＋轉正到 1.2°）；文字 `.rise` 依 `style="--i:N"` 每 80ms 依序浮現 |
-| 飄雪 | `.snow` 兩層 radial-gradient 雪點，以 `translateY(330px)` 無縫循環（330 = 兩種 tile 110/165 的公倍數） |
-| 狀態點 | `breathe` 透明度呼吸 |
-| Hover | 作品列底色由左滑入、箭頭右上位移；Email 底線展開；社群連結箭頭位移 |
+| 進場 | `.rise` 依 `style="--i:N"` 每 80ms 依序浮現 |
+| 跑馬燈 | 六份相同文字，位移一份的寬度後循環；hover 或 focus 時暫停。改份數要同步改 `@keyframes ticker` 的除數 |
+| 飄雪 | `.snow` 兩層 radial-gradient 雪點，以 `translateY(330px)` 無縫循環（330 = 110/165 的公倍數） |
+| Hover | 磚的圓形箭頭放大、明信片上移、膠囊反色 |
 
 `prefers-reduced-motion: reduce` 時關閉所有 animation 與 transition。內容不依賴 JS 才顯示。
 
@@ -75,7 +73,6 @@
 - 文字表在 `js/i18n.js` 的 `STRINGS`，三種語言必須有相同的 key，`tests/i18n.test.mjs` 會檢查。
 - 初始語言：選過的（localStorage `lang`）優先；否則依 `navigator.languages` 順序找第一個支援的語言，只看主標籤，所有中文（含簡體）都給繁中；都不符合用英文。
 - 切換時同步更新 `<html lang>`，讓字型 fallback、斷行與螢幕閱讀器發音正確。日文使用 `word-break: auto-phrase`。
-- 明朝體 stack 補上 `Hiragino Mincho ProN`、`Songti TC`、`Noto Serif CJK TC`，Shippori Mincho 缺的繁中字會落到系統明朝體。
 
 ---
 
@@ -104,9 +101,9 @@ site.config.json      headers、CSP、轉址規則（2026-12 前叫 vercel.json�
 
 | 檔案 | 目前版本 |
 |---|---|
-| css/style.css | v24 |
-| js/main.js | v19 |
-| js/i18n.js | v6（在 `js/main.js` 的 import 裡） |
+| css/style.css | v27 |
+| js/main.js | v20 |
+| js/i18n.js | v7（在 `js/main.js` 的 import 裡） |
 
 ---
 
