@@ -26,6 +26,23 @@ test('serves index with site-wide security headers', async () => {
   assert.match(res.headers.get('content-security-policy'), /default-src 'self'/);
 });
 
+// fetch() cannot set Host, so use a raw request.
+const cspForHost = (host) => new Promise((resolve, reject) => {
+  request(`${base}/`, { headers: { host } }, (res) => {
+    res.resume();
+    resolve(res.headers['content-security-policy']);
+  }).on('error', reject).end();
+});
+
+test('upgrades insecure requests in production but not on localhost', async () => {
+  assert.match(await cspForHost('www.jaeggerjose.com'), /upgrade-insecure-requests/);
+  for (const host of ['localhost:4175', '127.0.0.1:4175']) {
+    const csp = await cspForHost(host);
+    assert.doesNotMatch(csp, /upgrade-insecure-requests/, host);
+    assert.match(csp, /default-src 'self'/, host);
+  }
+});
+
 test('applies path-specific Cache-Control rules', async () => {
   const css = await get('/css/style.css');
   assert.equal(css.status, 200);
